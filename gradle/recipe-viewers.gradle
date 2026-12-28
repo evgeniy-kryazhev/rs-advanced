@@ -1,0 +1,28 @@
+// Only one sidebar should own the screen during a development run.
+def viewer = rootProject.recipeViewer
+dependencies {
+    switch (viewer) {
+        case 'jei':
+            modLocalRuntime("mezz.jei:jei-${rootProject.minecraft_version}-${project.name}:${rootProject.jei_version}") {
+                transitive = false
+            }
+            break
+        case 'emi':
+            modLocalRuntime "dev.emi:emi-${project.name}:${rootProject.emi_version}"
+            break
+        case 'rei':
+            modLocalRuntime("me.shedaniel:RoughlyEnoughItems-${project.name}:${rootProject.rei_version}") {
+                exclude group: 'dev.architectury'
+                exclude group: 'net.fabricmc'
+                exclude group: 'net.fabricmc.fabric-api'
+                if (project.name == 'fabric') {
+                    exclude group: 'me.shedaniel.cloth'
+                }
+            }
+            break
+        case 'none':
+            break
+        default:
+            throw new GradleException("Unknown recipeViewer '${viewer}'. Choose jei, emi, rei or none.")
+    }
+}

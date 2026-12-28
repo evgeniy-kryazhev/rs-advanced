@@ -2,6 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.rsadvanced.mixin",
+  "plugin": "dev.rsadvanced.mixin.RSAdvancedMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AnchorChunkTickMixin",
@@ -23,7 +24,9 @@
     "client.GridResourceMixin",
     "client.DiskDriveTooltipMixin",
     "client.DiskModelRegistrationMixin",
-    "client.CellResourceOverlayMixin"
+    "client.CellResourceOverlayMixin",
+    "client.JeiCellResourceOverlayMixin",
+    "client.EmiCellResourceOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1

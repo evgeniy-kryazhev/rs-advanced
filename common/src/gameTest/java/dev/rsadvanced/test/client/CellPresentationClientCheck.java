@@ -26,6 +26,7 @@ import dev.rsadvanced.feature.disk.CellDefinitions;
 import dev.rsadvanced.feature.disk.DiskDriveSources;
 import dev.rsadvanced.feature.disk.DiskResourceKind;
 import dev.rsadvanced.feature.disk.InfiniteDiskItem;
+import dev.rsadvanced.feature.disk.InfiniteStorageBlockContent;
 import dev.rsadvanced.network.InfiniteGridMenu;
 import dev.rsadvanced.network.InfiniteResourcesPayload;
 import io.netty.buffer.Unpooled;
@@ -110,6 +111,10 @@ public final class CellPresentationClientCheck {
             try {
                 if (StorageBlockClientCheck.tick(minecraft)) {
                     checkingStorageBlocks = false;
+                    if (Boolean.getBoolean("rsadvanced.test.viewerOnly")) {
+                        showOverlayPreview(minecraft);
+                        return;
+                    }
                     TerminalClientCheck.start(minecraft);
                     checkingTerminal = true;
                 }
@@ -186,6 +191,7 @@ public final class CellPresentationClientCheck {
             return;
         }
         try {
+            CellViewerClientCheck.checkViewerInstallation();
             checkCatalogAndModels(minecraft);
             checkGridInfinity(minecraft);
             checkNames(minecraft, "en_us", "Cobblestone", "Water", "Storage Housing");
@@ -373,13 +379,13 @@ public final class CellPresentationClientCheck {
                 graphics.drawCenteredString(font, "RS Advanced: supplied sprites and dynamic resource icons",
                         width / 2, 20, 0xFFFFFFFF);
                 List<ItemStack> cells = List.of(
-                        new ItemStack(AdvancedContent.ITEM_DISK.get()),
+                        InfiniteStorageBlockContent.stack(RSAdvanced.id("cobblestone"), DiskResourceKind.ITEM),
                         previewCell("rsadvanced:cobblestone", DiskResourceKind.ITEM),
-                        new ItemStack(AdvancedContent.FLUID_DISK.get()),
+                        InfiniteStorageBlockContent.stack(RSAdvanced.id("water"), DiskResourceKind.FLUID),
                         previewCell("rsadvanced:water", DiskResourceKind.FLUID),
                         previewCell("my_pack:lava", DiskResourceKind.FLUID),
                         previewCell("rsadvanced_test:red_wool", DiskResourceKind.ITEM));
-                List<String> labels = List.of("Base item", "Cobblestone", "Base fluid", "Water", "Lava", "Red wool");
+                List<String> labels = List.of("Item block", "Cobblestone", "Fluid block", "Water", "Lava", "Red wool");
                 int spacing = Math.min(80, (width - 16) / cells.size());
                 int startX = (width - cells.size() * spacing) / 2;
                 for (int index = 0; index < cells.size(); index++) {
@@ -390,7 +396,14 @@ public final class CellPresentationClientCheck {
                     graphics.renderItem(cells.get(index), 0, 0);
                     graphics.pose().popPose();
                     graphics.drawCenteredString(font, labels.get(index), x + 32, 135, 0xFFFFFFFF);
-                    graphics.renderItem(cells.get(index), x + 24, 160);
+                    graphics.renderItem(cells.get(index), x + 24, CellViewerClientCheck.INVENTORY_Y);
+                }
+                var viewer = CellViewerClientCheck.INSTANCE;
+                if (viewer != null) {
+                    graphics.drawString(font, "GUI", 5, CellViewerClientCheck.INVENTORY_Y + 4, 0xFFFFFFFF);
+                    graphics.drawString(font, CellViewerClientCheck.VIEWER.toUpperCase(java.util.Locale.ROOT),
+                            5, CellViewerClientCheck.VIEWER_Y + 4, 0xFFFFFFFF);
+                    viewer.render(graphics, cells, startX + 24, spacing);
                 }
                 graphics.flush();
                 renderedFrames++;
@@ -399,13 +412,21 @@ public final class CellPresentationClientCheck {
                             .resolveSibling("cell-resource-icons.png");
                     try (var pixels = net.minecraft.client.Screenshot.takeScreenshot(minecraft.getMainRenderTarget())) {
                         pixels.writeToFile(screenshot);
+                        if (viewer != null) {
+                            pixels.writeToFile(screenshot.resolveSibling(CellViewerClientCheck.VIEWER + "-icons.png"));
+                            viewer.checkBadges(pixels, (int) minecraft.getWindow().getGuiScale(), startX + 24, spacing, labels);
+                        }
+                        if (Boolean.getBoolean("rsadvanced.test.viewerOnly")) {
+                            finish(minecraft, null);
+                            return;
+                        }
                         minecraft.execute(() -> {
                             AnchorTooltipClientCheck.start(minecraft, () -> {
                                 minecraft.setScreen(null);
                                 anchorInteractionTicks = 1;
                             });
                         });
-                    } catch (Exception exception) {
+                    } catch (Exception | AssertionError exception) {
                         finish(minecraft, exception);
                     }
                 }
