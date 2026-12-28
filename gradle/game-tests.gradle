@@ -4,6 +4,11 @@ sourceSets {
         java.srcDir rootProject.file('common/src/gameTest/java')
         resources.srcDir rootProject.file('common/src/gameTest/resources')
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        // Compile all viewer checks, even when the development client only loads one viewer.
+        compileClasspath += project(':common').sourceSets.main.compileClasspath.filter { file ->
+            file.name.startsWith('jei-') || file.name.startsWith('emi-') ||
+                    file.name.startsWith('RoughlyEnoughItems-api-') || file.name.startsWith('basic-math-')
+        }
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
 }
@@ -99,6 +104,8 @@ loom {
             source sourceSets.gameTest
             runDir 'build/run/clientValidation'
             property 'rsadvanced.test.clientValidation', 'true'
+            property 'rsadvanced.test.recipeViewer', project.rootProject.recipeViewer
+            property 'rsadvanced.test.viewerOnly', providers.gradleProperty('viewerOnly').getOrElse('false')
             property 'rsadvanced.test.miningOnly', providers.gradleProperty('miningClientOnly').getOrElse('false')
             property 'rsadvanced.test.clientReport', project.layout.buildDirectory.file('reports/clientValidation/results.txt').get().asFile.absolutePath
             programArgs '--quickPlayMultiplayer', project.name == 'fabric' ? '127.0.0.1:25575' : '127.0.0.1:25576'
@@ -169,7 +176,8 @@ tasks.named('runGameTest') {
     // Keep them available in runClient without changing the isolated server test environment.
     classpath = classpath.filter { file ->
         String filename = file.name.toLowerCase(Locale.ROOT)
-        !filename.startsWith('mekanism-') && !filename.startsWith('jei-')
+        !filename.startsWith('mekanism-') && !filename.startsWith('jei-') &&
+                !filename.startsWith('emi-') && !filename.startsWith('roughlyenoughitems-')
     }
     doFirst {
         project.layout.buildDirectory.dir('reports/gameTest').get().asFile.mkdirs()

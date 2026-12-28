@@ -25,6 +25,7 @@ public final class StorageBlockClientCheck {
     private static BlockPos firstPosition;
     private static int stage;
     private static int waitingTicks;
+    private static int viewerTicks;
 
     private StorageBlockClientCheck() {
     }
@@ -33,6 +34,7 @@ public final class StorageBlockClientCheck {
         firstPosition = minecraft.player.blockPosition().west(2);
         stage = 0;
         waitingTicks = 0;
+        viewerTicks = 0;
         interact(minecraft, firstPosition);
     }
 
@@ -53,6 +55,30 @@ public final class StorageBlockClientCheck {
         assertTrue(!menu.hasCapacity());
         var infiniteMenu = (InfiniteResourceMenu) menu;
         if (infiniteMenu.rsadvanced$getInfiniteResources().isEmpty()) {
+            return false;
+        }
+        var viewer = CellViewerClientCheck.INSTANCE;
+        if (stage == 0 && viewer != null && viewerTicks < 20) {
+            if (!viewer.ready()) {
+                return false;
+            }
+            if (viewerTicks == 0) {
+                viewer.search("@rsa");
+                // Keep the progress tooltip off the sidebar until its screenshot has been saved.
+                var window = minecraft.getWindow();
+                org.lwjgl.glfw.GLFW.glfwSetCursorPos(window.getWindow(),
+                        window.getScreenWidth() / 2.0, window.getScreenHeight() * 0.75);
+            }
+            viewerTicks++;
+            if (viewerTicks == 20) {
+                try (var pixels = net.minecraft.client.Screenshot.takeScreenshot(minecraft.getMainRenderTarget())) {
+                    pixels.writeToFile(Path.of(System.getProperty("rsadvanced.test.clientReport"))
+                            .resolveSibling(CellViewerClientCheck.VIEWER + "-sidebar.png"));
+                }
+                viewer.checkCatalog(minecraft);
+                viewer.search("");
+                waitingTicks = 0;
+            }
             return false;
         }
         var resource = CellDefinitions.displayDefinition(RSAdvanced.id(stage == 0 ? "cobblestone" : "water"))

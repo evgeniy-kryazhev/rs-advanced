@@ -28,8 +28,11 @@ Craft an **Infinite Storage Part** from a 64K Storage Part and a Nether Star. Fo
 combine it with a Storage Housing and cobblestone or a water bucket. For a storage block,
 use the part and the resource with a Machine Casing, Quartz Enriched Iron, and Redstone.
 
-Infinite cells appear in the Refined Storage creative tab and show a small resource icon in inventories.
-Hold Shift over a cell to view its help tooltip.
+Infinite cells and storage blocks appear in the Refined Storage creative tab. A small icon in the
+lower-right corner shows the resource in your inventory and in **JEI**, **EMI**, and **REI**.
+Each datapack resource has its own entry. Hold Shift over a cell to view its help tooltip.
+
+![Resource icons on infinite cells and storage blocks in the inventory and JEI](assets/cell-resource-icons.png)
 
 ### Custom resources
 
@@ -89,6 +92,8 @@ Install RS Advanced on both the client and server, together with:
 - **Fabric API** for the Fabric version.
 - **Cloth Config 15.0.140+** for the Fabric version (bundled with Refined Storage 2.0.9).
 - Optional **Mod Menu** on Fabric to access the configuration screen.
+
+**JEI**, **EMI**, and **REI** are optional. RS Advanced works on clients and servers without any of them.
 
 Use the release JAR matching your loader. Forge is not supported.
 

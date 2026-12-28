@@ -22,6 +22,18 @@ subprojects {
     }
 
     repositories {
+        exclusiveContent {
+            forRepository {
+                maven { url = 'https://maven.blamejared.com/' }
+            }
+            filter { includeGroup 'mezz.jei' }
+        }
+        exclusiveContent {
+            forRepository {
+                maven { url = 'https://maven.terraformersmc.com/releases/' }
+            }
+            filter { includeGroup 'dev.emi' }
+        }
         mavenCentral()
         maven { url = 'https://maven.creeperhost.net' }
         maven { url = 'https://maven.architectury.dev/' }

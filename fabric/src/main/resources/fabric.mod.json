@@ -10,6 +10,9 @@
   "entrypoints": {
     "main": ["dev.rsadvanced.fabric.RSAdvancedFabric"],
     "refinedstorage_plugin": ["dev.rsadvanced.fabric.RSAdvancedFabric"],
+    "jei_mod_plugin": ["dev.rsadvanced.client.jei.RSAdvancedJeiPlugin"],
+    "emi": ["dev.rsadvanced.client.emi.RSAdvancedEmiPlugin"],
+    "rei_client": ["dev.rsadvanced.client.rei.RSAdvancedReiPlugin"],
     "modmenu": ["dev.rsadvanced.fabric.config.RSAdvancedModMenu"]
   },
   "mixins": ["rsadvanced.mixins.json"],

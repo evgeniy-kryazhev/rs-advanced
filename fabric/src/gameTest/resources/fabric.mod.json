@@ -6,6 +6,7 @@
   "environment": "*",
   "mixins": ["rsadvanced-test.mixins.json"],
   "entrypoints": {
+    "jei_mod_plugin": ["dev.rsadvanced.test.client.JeiCellClientCheck$Plugin"],
     "fabric-gametest": [
       "dev.rsadvanced.test.IntegrationGameTests"
     ],
